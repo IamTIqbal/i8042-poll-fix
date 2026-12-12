@@ -41,7 +41,16 @@ dkms remove "i8042-poll/$VER" --all >/dev/null 2>&1 || true
 rm -rf "$SRC"; mkdir -p "$SRC"
 cp "$ROOT/module/"{i8042_poll.c,Makefile,dkms.conf} "$SRC/"
 dkms add "i8042-poll/$VER"
-dkms install "i8042-poll/$VER" -k "$(uname -r)"
+# Build for every installed kernel that has headers, not only the running one,
+# so the keyboard/touchpad still work if an older kernel is picked at boot.
+for k in /lib/modules/*; do
+  kv=$(basename "$k")
+  if [ -d "$k/build" ]; then
+    dkms install "i8042-poll/$VER" -k "$kv" || echo "WARNING: build failed for kernel $kv"
+  else
+    echo "NOTE: no headers for kernel $kv, skipped (install linux-headers-$kv and re-run to cover it)"
+  fi
+done
 
 echo "== Installing boot service"
 install -D -m 755 "$HERE/rescan.sh" /usr/local/lib/i8042-poll/rescan.sh

@@ -44,7 +44,8 @@ sudo ./scripts/install.sh
 
 It works immediately, with no reboot. It then:
 
-- builds and installs the `i8042_poll` module with DKMS (rebuilt automatically on kernel updates)
+- builds and installs the `i8042_poll` module with DKMS for **every installed kernel that has headers**
+  (new kernels are built automatically when they are installed)
 - adds `i8042-poll.service`, which loads the module at boot and re-probes the keyboard and touchpad
 - sets `options psmouse synaptics_intertouch=0`, which keeps Synaptics touchpads in PS/2 mode, because the
   SMBus/RMI4 hand-off failed on the tested laptop (`rmi4_physical: Failed to read irqs, code=-6`).
